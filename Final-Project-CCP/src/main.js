@@ -380,7 +380,7 @@ function updateMetricsDisplay(result) {
   lenEl.textContent = `${result.path.length} moves`;
 }
 
-function updateSingleAlgorithmTable(result, name, paradigm) {
+function updateSingleAlgorithmTable(result, name, paradigm, isOptimal = true) {
   const compSection = document.getElementById('comparison-section');
   const badge = document.querySelector('.comparison-badge');
   const title = document.querySelector('.comparison-title');
@@ -395,7 +395,7 @@ function updateSingleAlgorithmTable(result, name, paradigm) {
     <td class="num-cell"><strong>${Number(result.explored).toLocaleString()}</strong></td>
     <td class="num-cell">${Number(result.timeMs).toFixed(2)} ms</td>
     <td class="num-cell">${result.path.length}</td>
-    <td><span class="badge-optimal badge-yes">Guaranteed Optimal</span></td>
+    <td><span class="badge-optimal ${isOptimal ? 'badge-yes' : 'badge-sub'}">${isOptimal ? 'Guaranteed Optimal' : 'Suboptimal (Heuristic)'}</span></td>
   </tr>`;
   compSection.hidden = false;
 }
@@ -406,6 +406,7 @@ function handleRunSolver(type) {
   let result;
   let tableAlgoName = 'A* Search (Standard)';
   let paradigm = 'Informed (Manhattan)';
+  let isOptimal = true;
 
   if (type === 'bfs') {
     result = bfsSolve(grid, player, boxes, { instrument: true });
@@ -415,6 +416,11 @@ function handleRunSolver(type) {
     result = aStarSolve(grid, player, boxes, { instrument: true, pruneDeadlocks: true });
     tableAlgoName = 'A* + Deadlock Pruned';
     paradigm = 'Optimized Branch Pruning';
+  } else if (type === 'greedy') {
+    result = greedySolve(grid, player, boxes, { instrument: true });
+    tableAlgoName = 'Greedy Best-First (GBFS)';
+    paradigm = 'Pure Heuristic (f=h)';
+    isOptimal = false;
   } else {
     result = aStarSolve(grid, player, boxes, { instrument: true, pruneDeadlocks: false });
     tableAlgoName = 'A* Search (Standard)';
@@ -424,7 +430,7 @@ function handleRunSolver(type) {
   solution = result.path;
   solutionIndex = 0;
   updateMetricsDisplay(result);
-  updateSingleAlgorithmTable(result, tableAlgoName, paradigm);
+  updateSingleAlgorithmTable(result, tableAlgoName, paradigm, isOptimal);
   render();
 
   statusLine.textContent =
@@ -552,6 +558,7 @@ function handleRunBenchmarkSuite() {
 document.getElementById('btn-run-bfs')?.addEventListener('click', () => handleRunSolver('bfs'));
 document.getElementById('btn-run-astar')?.addEventListener('click', () => handleRunSolver('astar'));
 document.getElementById('btn-run-pruned')?.addEventListener('click', () => handleRunSolver('astar-pruned'));
+document.getElementById('btn-run-greedy')?.addEventListener('click', () => handleRunSolver('greedy'));
 document.getElementById('btn-compare-all')?.addEventListener('click', () => handleCompareAll());
 document.getElementById('btn-run-full-suite')?.addEventListener('click', () => handleRunBenchmarkSuite());
 document.getElementById('toggle-deadlocks')?.addEventListener('change', (e) => {
