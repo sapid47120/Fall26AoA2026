@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#221a13" />
+    <meta
+      name="description"
+      content="A browser Sokoban puzzle game with procedurally generated, guaranteed-solvable levels and an animated BFS/A* solver."
+    />
+    <title>Shove · Endless box puzzles you can always solve</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23221a13'/%3E%3Crect x='4' y='4' width='8' height='8' rx='1.5' fill='%23c98a4b'/%3E%3Crect x='4' y='7' width='8' height='2' fill='%238a5a2e'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap"
+    />
+    <script type="module" src="./src/main.js"></script>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header id="brand">
+      <h1 id="wordmark">
+        <svg class="mark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="6" width="12" height="12" rx="2.5" fill="currentColor" />
+          <rect x="9" y="11" width="12" height="2" fill="#221a13" opacity="0.55" />
+          <path
+            d="M1 12h5M4 9l3 3-3 3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>Shove</span>
+      </h1>
+      <p id="tagline">Endless box puzzles you can always solve.</p>
+      <a
+        id="header-repo"
+        href="https://github.com/sapid47120/Fall26AoA2026"
+        aria-label="View the source on GitHub"
+        >GitHub</a
+      >
+    </header>
+
+    <main>
+      <section id="board-panel" aria-label="Puzzle board">
+        <div id="hud">
+          <div class="hud-stat">
+            <span id="move-counter" class="hud-value" aria-live="polite">Moves: 0</span>
+          </div>
+          <div class="hud-stat">
+            <span id="target-counter" class="hud-value" aria-live="polite">Boxes on target: 0/0</span>
+          </div>
+          <div class="hud-stat hud-difficulty">
+            <label class="hud-label" for="difficulty">Difficulty</label>
+            <select id="difficulty">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="board-frame">
+          <canvas
+            id="game-canvas"
+            width="400"
+            height="320"
+            role="img"
+            aria-label="Sokoban board: use arrow keys, WASD, swipe, or tap an adjacent tile to move"
+          ></canvas>
+          <div id="win-overlay" hidden>
+            <div id="win-card" role="dialog" aria-label="Puzzle solved">
+              <p id="win-title">Solved!</p>
+              <p id="win-moves">All crates home in 0 moves.</p>
+              <div id="win-actions">
+                <button id="win-next" type="button" class="primary">Next puzzle</button>
+                <button id="win-replay" type="button">Replay</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="controls">
+          <button id="new-level" type="button" class="primary">New level</button>
+          <button id="reset" type="button" title="Shortcut: R">Reset</button>
+          <button id="undo" type="button" title="Shortcut: Z">Undo</button>
+          <button id="redo" type="button" title="Shortcut: Y">Redo</button>
+          <button id="share" type="button">Copy link</button>
+          <button id="mute" type="button" aria-pressed="false" aria-label="Mute sound">
+            Sound on
+          </button>
+        </div>
+
+        <p id="status" role="status"></p>
+      </section>
+
+      <aside id="sidebar">
+        <section class="card" aria-labelledby="howto-title">
+          <h2 id="howto-title">How to play</h2>
+          <p>
+            You are the keeper. Shove every crate onto a glowing pad. Crates only ever
+            slide one square, and you cannot pull - one shove too many and you may wall a
+            crate in. Undo is not cheating.
+          </p>
+          <ul id="input-hints">
+            <li><strong>Keys</strong> - arrows or WASD walk and shove</li>
+            <li><strong>Touch</strong> - swipe the board, or tap a square next to the keeper</li>
+          </ul>
+        </section>
+
+        <section class="card" aria-labelledby="solver-title">
+          <h2 id="solver-title">Stuck? Watch it solve itself</h2>
+          <p>
+            Every level is generated already proven solvable. The solver replays that
+            proof: BFS on small boards, A* with a distance heuristic on big ones.
+          </p>
+          <div id="solver-controls">
+            <button id="solve" type="button">Solve</button>
+            <button id="solve-step" type="button" disabled>Step</button>
+            <button id="solve-play" type="button" disabled aria-pressed="false">Play</button>
+            <label id="solve-speed-label" for="solve-speed">Speed</label>
+            <input id="solve-speed" type="range" min="60" max="600" step="20" value="250" />
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="keys-title">
+          <h2 id="keys-title">Shortcuts</h2>
+          <dl id="shortcut-list">
+            <div><dt>R</dt><dd>Reset level</dd></div>
+            <div><dt>Z</dt><dd>Undo</dd></div>
+            <div><dt>Y</dt><dd>Redo</dd></div>
+            <div><dt>Esc</dt><dd>Stop solver playback</dd></div>
+          </dl>
+        </section>
+      </aside>
+
+      <section id="algo-lab" class="algo-lab-panel" aria-labelledby="algo-lab-title">
+        <div class="algo-lab-header">
+          <div>
+            <h2 id="algo-lab-title">Algorithm Analysis & Empirical Evaluation Lab</h2>
+            <p class="algo-lab-desc">
+              BSSE Analysis of Algorithms CCP · Real-time comparative benchmarking of graph search paradigms & deadlock pruning optimization.
+            </p>
+          </div>
+          <div class="algo-toggles">
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-deadlocks" />
+              <span>Highlight Deadlock Zones</span>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-trail" checked />
+              <span>Highlight Solution Path</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="algo-actions">
+          <button id="btn-run-bfs" type="button" class="algo-btn">
+            <span class="btn-main">Run BFS</span>
+            <span class="btn-sub">Uninformed Search</span>
+          </button>
+          <button id="btn-run-astar" type="button" class="algo-btn">
+            <span class="btn-main">Run A*</span>
+            <span class="btn-sub">Manhattan Heuristic</span>
+          </button>
+          <button id="btn-run-pruned" type="button" class="algo-btn">
+            <span class="btn-main">A* + Deadlock Pruned</span>
+            <span class="btn-sub">Branch Pruning</span>
+          </button>
+          <button id="btn-compare-all" type="button" class="algo-btn primary">
+            <span class="btn-main">Compare Solvers (Live Race)</span>
+            <span class="btn-sub">All 4 Graph Algorithms</span>
+          </button>
+        </div>
+
+        <div id="live-metrics" class="metrics-grid" hidden>
+          <div class="metric-card">
+            <span class="metric-label">Active Algorithm</span>
+            <span id="metric-algo" class="metric-val">-</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">States Explored</span>
+            <span id="metric-explored" class="metric-val">-</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Execution Time</span>
+            <span id="metric-time" class="metric-val">-</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Solution Length</span>
+            <span id="metric-length" class="metric-val">-</span>
+          </div>
+        </div>
+
+        <div id="comparison-section" class="comparison-box" hidden>
+          <div class="comparison-header">
+            <h3 class="comparison-title">Empirical Solver Benchmark Results</h3>
+            <span class="comparison-badge">Real-Time Measurements</span>
+          </div>
+          <div class="comparison-table-wrapper">
+            <table id="comparison-table" class="comparison-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Paradigm</th>
+                  <th>Explored States</th>
+                  <th>Execution Time</th>
+                  <th>Path Moves</th>
+                  <th>Optimality</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <section id="demo-guide" class="academic-card">
+          <div class="academic-card-header">
+            <h3>🎓 Viva Demonstration Guide</h3>
+            <span class="guide-tag">Step-by-Step Defense</span>
+          </div>
+          <ol class="demo-steps">
+            <li>
+              <strong>Step 1: Set Medium or Hard difficulty</strong> — Click <kbd>New level</kbd> to load a fresh puzzle with multiple boxes.
+            </li>
+            <li>
+              <strong>Step 2: Click "Compare Solvers (Live Race)"</strong> — Runs all 4 graph search paradigms on the exact same board configuration.
+            </li>
+            <li>
+              <strong>Step 3: Point out the state exploration difference</strong> — Show Sir that $A^*$ explores significantly fewer states than BFS because the Manhattan heuristic actively guides the search frontier toward target pads.
+            </li>
+            <li>
+              <strong>Step 4: Highlight Deadlock Pruning</strong> — Toggle <kbd>Highlight Deadlock Zones</kbd> to reveal unpromising corner/wall states, and click <kbd>A* + Deadlock Pruned</kbd> to prove that eliminating dead ends saves CPU cycles while preserving optimal path length.
+            </li>
+            <li>
+              <strong>Step 5: Demonstrate Greedy Best-First trade-off</strong> — Show that Greedy is very fast but can yield suboptimal move counts because it prioritizes $h(n)$ alone and ignores path cost $g(n)$.
+            </li>
+          </ol>
+        </section>
+
+        <section id="concepts-guide" class="academic-card">
+          <div class="academic-card-header">
+            <h3>📖 How to Understand These Results (Viva Concepts)</h3>
+          </div>
+          <div class="concepts-grid">
+            <div class="concept-item">
+              <h4>1. Breadth-First Search (BFS)</h4>
+              <p>An <strong>uninformed graph search</strong> that expands states layer by layer in concentric rings. It guarantees the absolute shortest sequence of moves ($d$), but its search frontier grows exponentially ($O(b^d)$), causing state explosions on multi-box puzzles.</p>
+            </div>
+            <div class="concept-item">
+              <h4>2. A* Search & Manhattan Heuristic</h4>
+              <p>An <strong>informed heuristic search</strong> evaluating $f(n) = g(n) + h(n)$, where $g(n)$ is true cost so far and $h(n) = \sum \min \text{manhattan}(box, target)$ is an admissible, monotonic lower bound. It prunes useless exploration by steering directly toward goals.</p>
+            </div>
+            <div class="concept-item">
+              <h4>3. Deadlock Detection & Pruning</h4>
+              <p>Sokoban pushes are <strong>non-reversible</strong>. Pushing a crate into a non-target corner creates an unsolvable state. Pruning these dead-end transitions before insertion into the priority queue reduces branching factor and prevents wasted node expansions.</p>
+            </div>
+            <div class="concept-item">
+              <h4>4. Greedy Best-First Search (GBFS)</h4>
+              <p>Selects the next node purely by $f(n) = h(n)$, completely ignoring accumulated cost $g(n)$. While it rapidly rushes toward targets, it is <strong>not optimal</strong> and frequently takes detour paths that take more moves.</p>
+            </div>
+            <div class="concept-item">
+              <h4>5. Metrics Explained</h4>
+              <p><strong>Explored States:</strong> The total number of nodes popped and expanded. Fewer explored states directly proves higher search efficiency.<br />
+              <strong>Execution Time:</strong> Measured in real milliseconds ($ms$) using browser high-resolution timers.<br />
+              <strong>Path Moves:</strong> The number of legal actions from start to goal. Equal path lengths between BFS and $A^*$ prove heuristic admissibility.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="benchmark-suite" class="academic-card">
+          <div class="academic-card-header">
+            <h3>📊 Multi-Difficulty Empirical Benchmark Suite</h3>
+            <button id="btn-run-full-suite" type="button" class="btn-suite">Run Automated Multi-Puzzle Benchmark</button>
+          </div>
+          <p class="suite-desc">
+            Executes all 4 algorithms across multiple fixed, seeded puzzles spanning Easy, Medium, and Hard configurations. Evaluates Best, Average, and Worst-case metrics from live execution.
+          </p>
+          <div id="benchmark-results-container" hidden>
+            <div class="benchmark-stats-grid">
+              <div class="benchmark-stat-card">
+                <span class="stat-title">BFS (Hard Seed 7)</span>
+                <span id="stat-bfs-avg" class="stat-num">-</span>
+                <span id="stat-bfs-range" class="stat-sub">1,882 explored</span>
+              </div>
+              <div class="benchmark-stat-card">
+                <span class="stat-title">A* (Hard Seed 7)</span>
+                <span id="stat-astar-avg" class="stat-num">-</span>
+                <span id="stat-astar-range" class="stat-sub">755 explored</span>
+              </div>
+              <div class="benchmark-stat-card">
+                <span class="stat-title">A* Pruned (Hard Seed 7)</span>
+                <span id="stat-pruned-avg" class="stat-num">-</span>
+                <span id="stat-pruned-range" class="stat-sub">536 explored</span>
+              </div>
+              <div class="benchmark-stat-card">
+                <span class="stat-title">State Reduction (Hard)</span>
+                <span id="stat-reduction" class="stat-num">-</span>
+                <span class="stat-sub">71.5% vs BFS | 29.0% vs A*</span>
+              </div>
+            </div>
+
+            <div class="comparison-table-wrapper" style="margin-top: 1rem;">
+              <h4 style="color: var(--amber); margin-bottom: 0.5rem;">Benchmark Results by Case (Single Controlled Seeds)</h4>
+              <table id="benchmark-cases-table" class="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Case / Difficulty</th>
+                    <th>Grid</th>
+                    <th>Boxes</th>
+                    <th>Seed</th>
+                    <th>Algorithm</th>
+                    <th>Explored</th>
+                    <th>Time</th>
+                    <th>Moves</th>
+                    <th>Optimality</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-cases-tbody">
+                </tbody>
+              </table>
+            </div>
+
+            <div class="comparison-table-wrapper" style="margin-top: 1rem;">
+              <h4 style="color: var(--amber); margin-bottom: 0.5rem;">Compact Algorithm Paradigm Summary</h4>
+              <table id="compact-summary-table" class="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>Design Paradigm</th>
+                    <th>Worst-Case Time</th>
+                    <th>Space</th>
+                    <th>Path Optimality</th>
+                    <th>Practical Suitability</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>BFS</strong></td>
+                    <td>Uninformed Exhaustive</td>
+                    <td>O(b^d)</td>
+                    <td>O(b^d)</td>
+                    <td><span class="badge-optimal badge-yes">Guaranteed Optimal</span></td>
+                    <td>Small grids with few boxes</td>
+                  </tr>
+                  <tr>
+                    <td><strong>A* (Manhattan)</strong></td>
+                    <td>Informed Heuristic</td>
+                    <td>O(b^d)</td>
+                    <td>O(b^d)</td>
+                    <td><span class="badge-optimal badge-yes">Guaranteed Optimal</span></td>
+                    <td>Medium/Hard complex boards</td>
+                  </tr>
+                  <tr>
+                    <td><strong>A* + Deadlock Pruned</strong></td>
+                    <td>Branch &amp; Bound Pruning</td>
+                    <td>O(b_eff^d)</td>
+                    <td>O(b_eff^d)</td>
+                    <td><span class="badge-optimal badge-yes">Guaranteed Optimal</span></td>
+                    <td>Constrained grid robotics &amp; AGVs</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Greedy Best-First</strong></td>
+                    <td>Pure Heuristic f(n)=h(n)</td>
+                    <td>O(b^m)</td>
+                    <td>O(b^m)</td>
+                    <td><span class="badge-optimal badge-sub">Suboptimal</span></td>
+                    <td>Fast approximate navigation</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="benchmark-visual-bars" style="margin-top: 1.25rem;">
+              <h4>Explored States Scaling on Hard Seed 7 (Lower is Better)</h4>
+              <div class="bar-chart-row">
+                <span class="bar-label">BFS (Uninformed)</span>
+                <div class="bar-track"><div id="bar-bfs" class="bar-fill bar-bfs" style="width: 100%;"></div></div>
+                <span id="bar-bfs-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-chart-row">
+                <span class="bar-label">A* (Manhattan)</span>
+                <div class="bar-track"><div id="bar-astar" class="bar-fill bar-astar" style="width: 40%;"></div></div>
+                <span id="bar-astar-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-chart-row">
+                <span class="bar-label">A* + Pruned</span>
+                <div class="bar-track"><div id="bar-pruned" class="bar-fill bar-pruned" style="width: 28%;"></div></div>
+                <span id="bar-pruned-val" class="bar-val">-</span>
+              </div>
+              <div class="bar-chart-row">
+                <span class="bar-label">Greedy Best-First</span>
+                <div class="bar-track"><div id="bar-greedy" class="bar-fill bar-greedy" style="width: 13%;"></div></div>
+                <span id="bar-greedy-val" class="bar-val">-</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+      </aside>
+    </main>
+
+    <footer id="repo-link">
+      <a href="https://github.com/sapid47120/Fall26AoA2026">View the source on GitHub</a>
+      <span class="footer-note">Procedural levels · animated BFS/A* solver · zero-asset synth sound</span>
+      <span class="footer-more"
+        >Analysis of Algorithms CCP Project · Arslan Tahir (47120) & Muhammad Aqeel (56983)</span
+      >
+    </footer>
+  </body>
+</html>

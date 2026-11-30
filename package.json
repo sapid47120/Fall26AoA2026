@@ -1,0 +1,28 @@
+{
+  "name": "sokoban-forge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Procedurally generated, guaranteed-solvable Sokoban puzzles with an on-demand BFS/A* solver animation.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.9.0",
+    "@vitest/coverage-v8": "^4.1.9",
+    "eslint": "^9.9.0",
+    "jsdom": "^25.0.1",
+    "pptxgenjs": "^4.0.1",
+    "vite": "^6.4.3",
+    "vitest": "^4.1.9"
+  }
+}
