@@ -8,8 +8,8 @@
 **Total Marks:** 15.0  
 
 **Submitted By:**
-* **Student 1:** Arslan Tahir (SAP ID: 47120) — Contribution: Informed Graph Search, GBFS & Heuristic Proofs
-* **Student 2:** Muhammad Aqeel (SAP ID: 56983) — Contribution: Static Deadlock Pruning, Empirical Benchmarking & Visualization
+* **Student 1:** Arslan Tahir (SAP ID: 47120) — Contribution: Breadth-First Search (`bfsSolve`), Standard Informed A\* Search (`aStarSolve`), Shared State Engine & Heuristic Proofs
+* **Student 2:** Muhammad Aqeel (SAP ID: 56983) — Contribution: A\* with Static Deadlock Pruning (`deadlock.js`), Greedy Best-First Search (`greedySolve`), Empirical Benchmarking & Visualization
 
 **GitHub Repository:** https://github.com/sapid47120/Fall26AoA2026
 
@@ -246,11 +246,11 @@ Antigravity AI (powered by Google DeepMind Gemini models) was utilized as an int
 ### 9.2 Individual Team Member Contributions
 
 * **Student 1 (Arslan Tahir - SAP ID: 47120)**:
-  * *Function 1*: Implemented Greedy Best-First Search (`greedySolve`) and state instrumentation in `src/game/solver.js`.
-  * *Function 2*: Formulated mathematical proofs of Manhattan heuristic admissibility and consistency.
+  * *Function 1*: Implemented Breadth-First Search (`bfsSolve`) and canonical state serialization/transition engine (`serialize`, `neighbors`) in `src/game/solver.js`.
+  * *Function 2*: Implemented Standard Informed A\* Search (`aStarSolve`, `boxToTargetHeuristic`, `MinHeap`) and formulated mathematical proofs of Manhattan heuristic admissibility and consistency.
 * **Student 2 (Muhammad Aqeel - SAP ID: 56983)**:
-  * *Function 1*: Designed and implemented static corner and wall deadlock detection engine in `src/game/deadlock.js`.
-  * *Function 2*: Developed automated multi-seed benchmark harness and real-time comparative UI cards in `src/main.js`.
+  * *Function 1*: Designed and implemented static corner and wall deadlock detection engine (`isCornerDeadlock`, `isWallDeadlock`, `deadlock.js`) integrated into `aStarSolve(..., { pruneDeadlocks: true })`.
+  * *Function 2*: Implemented Greedy Best-First Search (`greedySolve`) in `src/game/solver.js` and developed the automated multi-seed benchmark harness in `src/main.js`.
 
 ### 9.3 References (APA Format)
 1. Culberson, J. (1999). *Sokoban is PSPACE-complete*. International Conference on Fun with Algorithms, 65–76.

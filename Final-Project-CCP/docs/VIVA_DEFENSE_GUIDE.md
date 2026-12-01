@@ -59,7 +59,7 @@ This guide provides simple, confident answers to every question Sir is likely to
 ## 5. Teamwork & Individual Contributions
 
 ### Partner 1 (Arslan Tahir - SAP ID: 47120):
-* *"My primary algorithmic responsibilities were implementing the Greedy Best-First solver (`greedySolve`) to contrast informed greedy search against optimal $A^*$, and mathematically proving the admissibility and consistency of the Manhattan heuristic."*
+* *"My primary algorithmic responsibilities were implementing the Breadth-First Search baseline (`bfsSolve`), the canonical state transition engine (`serialize`, `neighbors`), and the Standard Informed $A^*$ solver (`aStarSolve`, `MinHeap`, `boxToTargetHeuristic`), along with mathematically proving the admissibility and consistency of the Manhattan heuristic."*
 
 ### Partner 2 (Muhammad Aqeel - SAP ID: 56983):
-* *"My primary algorithmic responsibilities were designing the static corner deadlock detection engine (`deadlock.js`) to soundly prune unsolvable subtrees, and implementing the multi-seed automated benchmark suite that records empirical state expansions and runtime."*
+* *"My primary algorithmic responsibilities were designing the static corner and wall deadlock detection engine (`deadlock.js`) integrated into $A^*$ (`pruneDeadlocks: true`) to soundly prune unsolvable subtrees, and implementing the Greedy Best-First solver (`greedySolve`) and multi-seed empirical benchmark suite."*

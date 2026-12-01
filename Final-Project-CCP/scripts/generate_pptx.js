@@ -145,10 +145,10 @@ slide = pres.addSlide();
 slide.background = { color: BG_DARK };
 slide.addText('6. Individual Team Contributions & AI Critical Reflection', { x: 0.8, y: 0.6, w: 11.5, h: 0.6, fontSize: 22, color: AMBER, bold: true });
 slide.addText([
-  { text: '• Student 1 Responsibilities: ', options: { bold: true, color: AMBER } },
-  { text: 'Greedy Best-First solver implementation (greedySolve) and formal mathematical proofs of Manhattan heuristic admissibility and consistency.\n\n', options: { color: TEXT_LIGHT } },
-  { text: '• Student 2 Responsibilities: ', options: { bold: true, color: AMBER } },
-  { text: 'Static corner deadlock detection engine (deadlock.js), multi-seed benchmark harness, and Algorithm Analysis Lab UI.\n\n', options: { color: TEXT_LIGHT } },
+  { text: '• Arslan Tahir (47120) Responsibilities: ', options: { bold: true, color: AMBER } },
+  { text: 'Breadth-First Search (bfsSolve), Standard Informed A* Search (aStarSolve, MinHeap), canonical state serialization, and formal Manhattan heuristic proofs.\n\n', options: { color: TEXT_LIGHT } },
+  { text: '• Muhammad Aqeel (56983) Responsibilities: ', options: { bold: true, color: AMBER } },
+  { text: 'A* with Static Deadlock Pruning (deadlock.js), Greedy Best-First Search (greedySolve), and the multi-seed empirical benchmark UI.\n\n', options: { color: TEXT_LIGHT } },
   { text: '• Critical AI Reflection: ', options: { bold: true, color: AMBER } },
   { text: 'Rejected AI\'s initial claim of "85% pruning everywhere" when our empirical tests proved it was 29% on open layouts. Caught and corrected AI heuristic consistency assumptions with formal step-count proofs.\n\n', options: { color: TEXT_LIGHT } },
   { text: '• Quality Verification: ', options: { bold: true, color: AMBER } },
