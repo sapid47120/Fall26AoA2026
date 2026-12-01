@@ -239,29 +239,29 @@
               <strong>Step 2: Click "Compare Solvers (Live Race)"</strong> — Runs all 4 graph search paradigms on the exact same board configuration.
             </li>
             <li>
-              <strong>Step 3: Point out the state exploration difference</strong> — Show Sir that $A^*$ explores significantly fewer states than BFS because the Manhattan heuristic actively guides the search frontier toward target pads.
+              <strong>Step 3: Point out the state exploration difference</strong> — Show how A* explores significantly fewer states than BFS because the Manhattan heuristic actively guides the search frontier toward target pads.
             </li>
             <li>
               <strong>Step 4: Highlight Deadlock Pruning</strong> — Toggle <kbd>Highlight Deadlock Zones</kbd> to reveal unpromising corner/wall states, and click <kbd>A* + Deadlock Pruned</kbd> to prove that eliminating dead ends saves CPU cycles while preserving optimal path length.
             </li>
             <li>
-              <strong>Step 5: Demonstrate Greedy Best-First trade-off</strong> — Show that Greedy is very fast but can yield suboptimal move counts because it prioritizes $h(n)$ alone and ignores path cost $g(n)$.
+              <strong>Step 5: Demonstrate Greedy Best-First trade-off</strong> — Show that Greedy is very fast but can yield suboptimal move counts because it prioritizes <em>h(n)</em> alone and ignores path cost <em>g(n)</em>.
             </li>
           </ol>
         </section>
 
         <section id="concepts-guide" class="academic-card">
           <div class="academic-card-header">
-            <h3>📖 How to Understand These Results (Viva Concepts)</h3>
+            <h3>📖 How to Understand These Results</h3>
           </div>
           <div class="concepts-grid">
             <div class="concept-item">
               <h4>1. Breadth-First Search (BFS)</h4>
-              <p>An <strong>uninformed graph search</strong> that expands states layer by layer in concentric rings. It guarantees the absolute shortest sequence of moves ($d$), but its search frontier grows exponentially ($O(b^d)$), causing state explosions on multi-box puzzles.</p>
+              <p>An <strong>uninformed graph search</strong> that expands states layer by layer in concentric rings. It guarantees the absolute shortest sequence of moves (<em>d</em>), but its search frontier grows exponentially (<em>O(b<sup>d</sup>)</em>), causing state explosions on multi-box puzzles.</p>
             </div>
             <div class="concept-item">
               <h4>2. A* Search & Manhattan Heuristic</h4>
-              <p>An <strong>informed heuristic search</strong> evaluating $f(n) = g(n) + h(n)$, where $g(n)$ is true cost so far and $h(n) = \sum \min \text{manhattan}(box, target)$ is an admissible, monotonic lower bound. It prunes useless exploration by steering directly toward goals.</p>
+              <p>An <strong>informed heuristic search</strong> evaluating <em>f(n) = g(n) + h(n)</em>, where <em>g(n)</em> is true cost so far and <em>h(n) = &Sigma; min manhattan(box, target)</em> is an admissible, monotonic lower bound. It prunes useless exploration by steering directly toward goals.</p>
             </div>
             <div class="concept-item">
               <h4>3. Deadlock Detection & Pruning</h4>
@@ -269,13 +269,13 @@
             </div>
             <div class="concept-item">
               <h4>4. Greedy Best-First Search (GBFS)</h4>
-              <p>Selects the next node purely by $f(n) = h(n)$, completely ignoring accumulated cost $g(n)$. While it rapidly rushes toward targets, it is <strong>not optimal</strong> and frequently takes detour paths that take more moves.</p>
+              <p>Selects the next node purely by <em>f(n) = h(n)</em>, completely ignoring accumulated cost <em>g(n)</em>. While it rapidly rushes toward targets, it is <strong>not optimal</strong> and frequently takes detour paths that take more moves.</p>
             </div>
             <div class="concept-item">
               <h4>5. Metrics Explained</h4>
               <p><strong>Explored States:</strong> The total number of nodes popped and expanded. Fewer explored states directly proves higher search efficiency.<br />
-              <strong>Execution Time:</strong> Measured in real milliseconds ($ms$) using browser high-resolution timers.<br />
-              <strong>Path Moves:</strong> The number of legal actions from start to goal. Equal path lengths between BFS and $A^*$ prove heuristic admissibility.</p>
+              <strong>Execution Time:</strong> Measured in real milliseconds (ms) using browser high-resolution timers.<br />
+              <strong>Path Moves:</strong> The number of legal actions from start to goal. Equal path lengths between BFS and A* prove heuristic admissibility.</p>
             </div>
           </div>
         </section>
